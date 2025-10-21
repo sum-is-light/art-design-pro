@@ -58,11 +58,11 @@
   import { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
   import { Setting, Edit, Delete } from '@element-plus/icons-vue'
   import { useTable } from '@/composables/useTable'
-  import { fetchGetRoleList } from '@/api/system-manage'
   import ArtButtonMore from '@/components/core/forms/art-button-more/index.vue'
   import RoleSearch from './modules/role-search.vue'
   import RoleEditDialog from './modules/role-edit-dialog.vue'
   import RolePermissionDialog from './modules/role-permission-dialog.vue'
+  import { fetchDeleteRole, fetchGetRoleList } from '@/api/roles'
 
   defineOptions({ name: 'Role' })
 
@@ -70,10 +70,10 @@
 
   // 搜索表单
   const searchForm = ref({
-    roleName: undefined,
-    roleCode: undefined,
-    description: undefined,
-    enabled: undefined,
+    name: undefined,
+    code: undefined,
+    desc: undefined,
+    enable: undefined,
     daterange: undefined
   })
 
@@ -107,32 +107,27 @@
       excludeParams: ['daterange'],
       columnsFactory: () => [
         {
-          prop: 'roleId',
-          label: '角色ID',
-          width: 100
-        },
-        {
-          prop: 'roleName',
+          prop: 'name',
           label: '角色名称',
           minWidth: 120
         },
         {
-          prop: 'roleCode',
+          prop: 'code',
           label: '角色编码',
           minWidth: 120
         },
         {
-          prop: 'description',
+          prop: 'desc',
           label: '角色描述',
           minWidth: 150,
           showOverflowTooltip: true
         },
         {
-          prop: 'enabled',
+          prop: 'enable',
           label: '角色状态',
           width: 100,
-          formatter: (row) => {
-            const statusConfig = row.enabled
+          formatter: (row: any) => {
+            const statusConfig = row.enable
               ? { type: 'success', text: '启用' }
               : { type: 'warning', text: '禁用' }
             return h(
@@ -143,7 +138,7 @@
           }
         },
         {
-          prop: 'createTime',
+          prop: 'ctime',
           label: '创建日期',
           width: 180,
           sortable: true
@@ -153,7 +148,7 @@
           label: '操作',
           width: 80,
           fixed: 'right',
-          formatter: (row) =>
+          formatter: (row: any) =>
             h('div', [
               h(ArtButtonMore, {
                 list: [
@@ -224,13 +219,13 @@
   }
 
   const deleteRole = (row: RoleListItem) => {
-    ElMessageBox.confirm(`确定删除角色"${row.roleName}"吗？此操作不可恢复！`, '删除确认', {
+    ElMessageBox.confirm(`确定删除角色"${row.name}"吗？此操作不可恢复！`, '删除确认', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
     })
-      .then(() => {
-        // TODO: 调用删除接口
+      .then(async () => {
+        await fetchDeleteRole(row.id)
         ElMessage.success('删除成功')
         refreshData()
       })

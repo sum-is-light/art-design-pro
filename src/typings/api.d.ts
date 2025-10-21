@@ -91,12 +91,12 @@ declare namespace Api {
 
     /** 角色列表项 */
     interface RoleListItem {
-      roleId: number
-      roleName: string
-      roleCode: string
-      description: string
-      enabled: boolean
-      createTime: string
+      id: number
+      name: string
+      code: string
+      desc: string
+      enable: boolean
+      ctime: string
     }
 
     /** 角色搜索参数 */
