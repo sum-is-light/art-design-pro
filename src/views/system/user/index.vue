@@ -43,14 +43,16 @@
 
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
-  import { ACCOUNT_TABLE_DATA } from '@/mock/temp/formData'
   import { useTable } from '@/composables/useTable'
   import { fetchGetUserList } from '@/api/system-manage'
   import UserSearch from './modules/user-search.vue'
   import UserDialog from './modules/user-dialog.vue'
+  import { useDayjs } from '@/utils/hooks/useDayjs'
+import { deleteUserAPI } from '@/api/users'
 
   defineOptions({ name: 'User' })
-
+// 解构 Hook 中的方法
+  const { formatBaseTime } = useDayjs();
   type UserListItem = Api.SystemManage.UserListItem
 
   // 弹窗相关
@@ -63,32 +65,11 @@
 
   // 搜索表单
   const searchForm = ref({
-    userName: undefined,
-    userGender: undefined,
-    userPhone: undefined,
-    userEmail: undefined,
-    status: '1'
+    name: undefined,
+    gender: undefined,
+    phone: undefined,
+    email: undefined
   })
-
-  // 用户状态配置
-  const USER_STATUS_CONFIG = {
-    '1': { type: 'success' as const, text: '在线' },
-    '2': { type: 'info' as const, text: '离线' },
-    '3': { type: 'warning' as const, text: '异常' },
-    '4': { type: 'danger' as const, text: '注销' }
-  } as const
-
-  /**
-   * 获取用户状态配置
-   */
-  const getUserStatusConfig = (status: string) => {
-    return (
-      USER_STATUS_CONFIG[status as keyof typeof USER_STATUS_CONFIG] || {
-        type: 'info' as const,
-        text: '未知'
-      }
-    )
-  }
 
   const {
     columns,
@@ -106,19 +87,8 @@
     // 核心配置
     core: {
       apiFn: fetchGetUserList,
-      apiParams: {
-        current: 1,
-        size: 20,
-        ...searchForm.value
-      },
-      // 自定义分页字段映射，未设置时将使用全局配置 tableConfig.ts 中的 paginationKey
-      // paginationKey: {
-      //   current: 'pageNum',
-      //   size: 'pageSize'
-      // },
       columnsFactory: () => [
         { type: 'selection' }, // 勾选列
-        { type: 'index', width: 60, label: '序号' }, // 序号
         {
           prop: 'avatar',
           label: '用户名',
@@ -133,32 +103,34 @@
                 previewTeleported: true
               }),
               h('div', {}, [
-                h('p', { class: 'user-name' }, row.userName),
-                h('p', { class: 'email' }, row.userEmail)
+                h('p', { class: 'user-name' }, row.name),
+                h('p', { class: 'email' }, row.email)
               ])
             ])
           }
         },
+        { prop: 'nickname', label: '昵称' },
         {
-          prop: 'userGender',
+          prop: 'gender',
           label: '性别',
           sortable: true,
           // checked: false, // 隐藏列
-          formatter: (row) => row.userGender
+          formatter: (row) => row.gender
         },
-        { prop: 'userPhone', label: '手机号' },
+        { prop: 'phone', label: '手机号', width: 140 },
         {
-          prop: 'status',
-          label: '状态',
-          formatter: (row) => {
-            const statusConfig = getUserStatusConfig(row.status)
-            return h(ElTag, { type: statusConfig.type }, () => statusConfig.text)
-          }
-        },
-        {
-          prop: 'createTime',
+          prop: 'ctime',
           label: '创建日期',
-          sortable: true
+          sortable: true,
+          width: 160,
+          formatter: (row) => formatBaseTime(row.ctime)
+        },
+        {
+          prop: 'utime',
+          label: '更新日期',
+          sortable: true,
+          width: 160,
+          formatter: (row) => formatBaseTime(row.utime)
         },
         {
           prop: 'operation',
@@ -178,25 +150,6 @@
             ])
         }
       ]
-    },
-    // 数据处理
-    transform: {
-      // 数据转换器 - 替换头像
-      dataTransformer: (records) => {
-        // 类型守卫检查
-        if (!Array.isArray(records)) {
-          console.warn('数据转换器: 期望数组类型，实际收到:', typeof records)
-          return []
-        }
-
-        // 使用本地头像替换接口返回的头像
-        return records.map((item, index: number) => {
-          return {
-            ...item,
-            avatar: ACCOUNT_TABLE_DATA[index % ACCOUNT_TABLE_DATA.length].avatar
-          }
-        })
-      }
     }
   })
 
@@ -232,8 +185,10 @@
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'error'
-    }).then(() => {
+    }).then(async () => {
+      await deleteUserAPI(row.id)
       ElMessage.success('注销成功')
+      refreshData()
     })
   }
 
@@ -244,6 +199,7 @@
     try {
       dialogVisible.value = false
       currentUserData.value = {}
+      refreshData()
     } catch (error) {
       console.error('提交失败:', error)
     }

@@ -6,16 +6,18 @@
     align-center
   >
     <ElForm ref="formRef" :model="formData" :rules="rules" label-width="80px">
-      <ElFormItem label="用户名" prop="username">
-        <ElInput v-model="formData.username" placeholder="请输入用户名" />
+      <ElFormItem label="用户名" prop="name">
+        <ElInput v-model="formData.name" placeholder="请输入用户名" />
+      </ElFormItem>
+      <ElFormItem label="密码" prop="password" v-if="dialogType === 'add'">
+        <ElInput v-model="formData.password" type="password" placeholder="请输入密码" />
       </ElFormItem>
       <ElFormItem label="手机号" prop="phone">
         <ElInput v-model="formData.phone" placeholder="请输入手机号" />
       </ElFormItem>
       <ElFormItem label="性别" prop="gender">
         <ElSelect v-model="formData.gender">
-          <ElOption label="男" value="男" />
-          <ElOption label="女" value="女" />
+          <ElOption v-for="item in GenderOptions" :label="item.label" :value="item.value" />
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="角色" prop="role">
@@ -41,6 +43,9 @@
 <script setup lang="ts">
   import { ROLE_LIST_DATA } from '@/mock/temp/formData'
   import type { FormInstance, FormRules } from 'element-plus'
+  import { GenderOptions } from '@/enums/formEnum'
+  import { createUserAPI, updateUserAPI } from '@/api/users'
+import { number } from 'echarts'
 
   interface Props {
     visible: boolean
@@ -72,20 +77,26 @@
 
   // 表单数据
   const formData = reactive({
-    username: '',
+    id: null,
+    name: '',
     phone: '',
-    gender: '男',
+    gender: 'unknow',
+    password: '',
     role: [] as string[]
   })
 
   // 表单验证规则
   const rules: FormRules = {
-    username: [
+    name: [
       { required: true, message: '请输入用户名', trigger: 'blur' },
-      { min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur' }
+      { min: 4, max: 24, message: '长度在 4 到 24 个字符', trigger: 'blur' }
+    ],
+    password: [
+      { required: true, message: '请输入密码', trigger: 'blur' },
+      { min: 4, max: 24, message: '长度在 4 到 24 个字符', trigger: 'blur' }
     ],
     phone: [
-      { required: true, message: '请输入手机号', trigger: 'blur' },
+      { required: false, message: '请输入手机号', trigger: 'blur' },
       { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
     ],
     gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
@@ -101,10 +112,12 @@
     const row = props.userData
 
     Object.assign(formData, {
-      username: isEdit && row ? row.userName || '' : '',
-      phone: isEdit && row ? row.userPhone || '' : '',
-      gender: isEdit && row ? row.userGender || '男' : '男',
-      role: isEdit && row ? (Array.isArray(row.userRoles) ? row.userRoles : []) : []
+      id: isEdit && row ? row.id || null : null,
+      name: isEdit && row ? row.name || '' : '',
+      password: '',
+      phone: isEdit && row ? row.phone || '' : '',
+      gender: isEdit && row ? row.gender || 'unknow' : 'unknow',
+      role: isEdit && row ? (Array.isArray(row.roles) ? row.roles : []) : []
     })
   }
 
@@ -132,8 +145,10 @@
   const handleSubmit = async () => {
     if (!formRef.value) return
 
-    await formRef.value.validate((valid) => {
+    await formRef.value.validate(async (valid) => {
       if (valid) {
+        if (dialogType.value === 'add') await createUserAPI(formData)
+        else await updateUserAPI(formData.id, formData)
         ElMessage.success(dialogType.value === 'add' ? '添加成功' : '更新成功')
         dialogVisible.value = false
         emit('submit')

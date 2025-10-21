@@ -234,10 +234,7 @@
       // 登录请求
       const { username, password } = formData
 
-      const { token, refreshToken } = await fetchLogin({
-        userName: username,
-        password
-      })
+      const { token, refreshToken } = await fetchLogin({ name: username, password })
 
       // 验证token
       if (!token) {

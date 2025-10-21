@@ -37,7 +37,7 @@ declare namespace Api {
   namespace Auth {
     /** 登录参数 */
     interface LoginParams {
-      userName: string
+      name: string
       password: string
     }
 
@@ -51,8 +51,8 @@ declare namespace Api {
     interface UserInfo {
       buttons: string[]
       roles: string[]
-      userId: number
-      userName: string
+      id: number
+      name: string
       email: string
       avatar?: string
     }
@@ -66,18 +66,18 @@ declare namespace Api {
     /** 用户列表项 */
     interface UserListItem {
       id: number
+      uuid: string
       avatar: string
-      status: string
-      userName: string
-      userGender: string
-      nickName: string
-      userPhone: string
-      userEmail: string
-      userRoles: string[]
-      createBy: string
-      createTime: string
-      updateBy: string
-      updateTime: string
+      name: string
+      gender: string
+      nickname: string
+      phone: string
+      email: string
+      roles: string[]
+      created_by: string
+      ctime: string
+      updated_by: string
+      utime: string
     }
 
     /** 用户搜索参数 */
