@@ -63,7 +63,9 @@
   import RoleEditDialog from './modules/role-edit-dialog.vue'
   import RolePermissionDialog from './modules/role-permission-dialog.vue'
   import { fetchDeleteRole, fetchGetRoleList } from '@/api/roles'
+  import { useDayjs } from '@/utils/hooks/useDayjs'
 
+  const { formatBaseTime } = useDayjs()
   defineOptions({ name: 'Role' })
 
   type RoleListItem = Api.SystemManage.RoleListItem
@@ -141,7 +143,8 @@
           prop: 'ctime',
           label: '创建日期',
           width: 180,
-          sortable: true
+          sortable: true,
+          formatter: (row: any) => formatBaseTime(row.ctime)
         },
         {
           prop: 'operation',
@@ -154,7 +157,7 @@
                 list: [
                   {
                     key: 'permission',
-                    label: '菜单权限',
+                    label: '权限管理',
                     icon: Setting
                   },
                   {

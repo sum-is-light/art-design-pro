@@ -20,16 +20,6 @@
           <ElOption v-for="item in GenderOptions" :label="item.label" :value="item.value" />
         </ElSelect>
       </ElFormItem>
-      <ElFormItem label="角色" prop="role">
-        <ElSelect v-model="formData.role" multiple>
-          <ElOption
-            v-for="role in roleList"
-            :key="role.roleCode"
-            :value="role.roleCode"
-            :label="role.roleName"
-          />
-        </ElSelect>
-      </ElFormItem>
     </ElForm>
     <template #footer>
       <div class="dialog-footer">
@@ -41,11 +31,11 @@
 </template>
 
 <script setup lang="ts">
-  import { ROLE_LIST_DATA } from '@/mock/temp/formData'
   import type { FormInstance, FormRules } from 'element-plus'
   import { GenderOptions } from '@/enums/formEnum'
   import { createUserAPI, updateUserAPI } from '@/api/users'
-import { number } from 'echarts'
+  import { number } from 'echarts'
+  import { fetchGetAllRoleList } from '@/api/roles'
 
   interface Props {
     visible: boolean
@@ -60,9 +50,6 @@ import { number } from 'echarts'
 
   const props = defineProps<Props>()
   const emit = defineEmits<Emits>()
-
-  // 角色列表数据
-  const roleList = ref(ROLE_LIST_DATA)
 
   // 对话框显示控制
   const dialogVisible = computed({
@@ -82,7 +69,7 @@ import { number } from 'echarts'
     phone: '',
     gender: 'unknow',
     password: '',
-    role: [] as string[]
+    rid: number
   })
 
   // 表单验证规则
@@ -99,8 +86,8 @@ import { number } from 'echarts'
       { required: false, message: '请输入手机号', trigger: 'blur' },
       { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
     ],
-    gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
-    role: [{ required: true, message: '请选择角色', trigger: 'blur' }]
+    gender: [{ required: false, message: '请选择性别', trigger: 'blur' }],
+    rid: [{ required: true, message: '请选择角色', trigger: 'blur' }]
   }
 
   /**
@@ -116,8 +103,7 @@ import { number } from 'echarts'
       name: isEdit && row ? row.name || '' : '',
       password: '',
       phone: isEdit && row ? row.phone || '' : '',
-      gender: isEdit && row ? row.gender || 'unknow' : 'unknow',
-      role: isEdit && row ? (Array.isArray(row.roles) ? row.roles : []) : []
+      gender: isEdit && row ? row.gender || 'unknow' : 'unknow'
     })
   }
 

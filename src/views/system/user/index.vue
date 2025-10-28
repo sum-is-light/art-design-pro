@@ -37,6 +37,13 @@
         :user-data="currentUserData"
         @submit="handleDialogSubmit"
       />
+      
+      <!-- 用户弹窗 -->
+      <UserDispatchRoleDialog
+        v-model:visible="dispatchRoleDialogVisible"
+        :user-data="currentUserData"
+        @submit="handleDialogSubmit"
+      />
     </ElCard>
   </div>
 </template>
@@ -47,8 +54,9 @@
   import { fetchGetUserList } from '@/api/system-manage'
   import UserSearch from './modules/user-search.vue'
   import UserDialog from './modules/user-dialog.vue'
+  import UserDispatchRoleDialog from './modules/dispatch-role-dialog.vue'
   import { useDayjs } from '@/utils/hooks/useDayjs'
-import { deleteUserAPI } from '@/api/users'
+  import { deleteUserAPI } from '@/api/users'
 
   defineOptions({ name: 'User' })
 // 解构 Hook 中的方法
@@ -58,6 +66,7 @@ import { deleteUserAPI } from '@/api/users'
   // 弹窗相关
   const dialogType = ref<Form.DialogType>('add')
   const dialogVisible = ref(false)
+  const dispatchRoleDialogVisible = ref(false)
   const currentUserData = ref<Partial<UserListItem>>({})
 
   // 选中行
@@ -135,10 +144,15 @@ import { deleteUserAPI } from '@/api/users'
         {
           prop: 'operation',
           label: '操作',
-          width: 120,
+          width: 180,
           fixed: 'right', // 固定列
           formatter: (row) =>
             h('div', [
+              h(ArtButtonTable, {
+                type: 'view',
+                icon: '&#xe7d5;',
+                onClick: () => showDispatchRoleDialog(row)
+              }),
               h(ArtButtonTable, {
                 type: 'edit',
                 onClick: () => showDialog('edit', row)
@@ -173,6 +187,18 @@ import { deleteUserAPI } from '@/api/users'
     currentUserData.value = row || {}
     nextTick(() => {
       dialogVisible.value = true
+    })
+  }
+
+
+  /**
+   * 显示分配角色的弹窗
+   */
+  const showDispatchRoleDialog = (row?: UserListItem): void => {
+    console.log('打开弹窗:', { row })
+    currentUserData.value = row || {}
+    nextTick(() => {
+      dispatchRoleDialogVisible.value = true
     })
   }
 

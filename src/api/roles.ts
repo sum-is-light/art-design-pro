@@ -14,6 +14,16 @@ export function fetchUpdateRole(roleId: number | null, data: any) {
   return request.put({ url: `/roles/${roleId}`, data })
 }
 
+export function fetchUpdateRolePermission(roleId: number | null, data: any) {
+  if (roleId == null) return
+  return request.put({ url: `/roles/dispatch-permission/${roleId}`, data })
+}
+
+export function fetchRoleDetail(roleId: number | null) {
+  if (roleId == null) return
+  return request.get({ url: `/roles/${roleId}` })
+}
+
 export function fetchDeleteRole(roleId: number) {
   return request.del({ url: `/roles/${roleId}` })
 }

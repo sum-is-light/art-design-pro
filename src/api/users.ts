@@ -17,3 +17,13 @@ export function updateUserAPI(userId: number | null, data: any) {
 export function deleteUserAPI(userId: number) {
   return request.del({ url: `/users/${userId}` })
 }
+
+export function fetchUserInfoByIdAPI(userId: number | null) {
+  if (userId == null) return
+  return request.get({ url: `/users/${userId}` })
+}
+
+export function dispatchUserRoleAPI(userId: number | null, rid: any ) {
+  if (userId == null || rid == null) return
+  return request.post({ url: `/users/dispatch/${userId}`, data: { rid } })
+}
