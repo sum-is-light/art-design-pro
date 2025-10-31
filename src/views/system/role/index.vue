@@ -20,7 +20,7 @@
       >
         <template #left>
           <ElSpace wrap>
-            <ElButton @click="showDialog('add')" v-ripple>新增角色</ElButton>
+            <ElButton @click="showDialog('add')" v-ripple v-if="hasAuth('role:add')">新增角色</ElButton>
           </ElSpace>
         </template>
       </ArtTableHeader>
@@ -64,7 +64,9 @@
   import RolePermissionDialog from './modules/role-permission-dialog.vue'
   import { fetchDeleteRole, fetchGetRoleList } from '@/api/roles'
   import { useDayjs } from '@/utils/hooks/useDayjs'
-
+  import { useAuth } from "@/composables/useAuth"
+  
+  const { hasAuth } = useAuth()
   const { formatBaseTime } = useDayjs()
   defineOptions({ name: 'Role' })
 
@@ -158,18 +160,21 @@
                   {
                     key: 'permission',
                     label: '权限管理',
-                    icon: Setting
+                    icon: Setting,
+                    auth: 'role:dispatch-permission'
                   },
                   {
                     key: 'edit',
                     label: '编辑角色',
-                    icon: Edit
+                    icon: Edit,
+                    auth: 'role:edit'
                   },
                   {
                     key: 'delete',
                     label: '删除角色',
                     icon: Delete,
-                    color: '#f56c6c'
+                    color: '#f56c6c',
+                    auth: 'role:del'
                   }
                 ],
                 onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)

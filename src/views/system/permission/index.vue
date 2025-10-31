@@ -47,10 +47,12 @@
   import { useTable } from '@/composables/useTable'
   import RoleSearch from './modules/role-search.vue'
   import RoleEditDialog from './modules/role-edit-dialog.vue'
-  import { fetchDeletePermission, fetchGetPermissionList } from '@/api/permission'
+  import { fetchGetPermissionList } from '@/api/permission'
   import { useDayjs } from '@/utils/hooks/useDayjs'
   import { ElText } from 'element-plus'
-
+  import { useAuth } from "@/composables/useAuth"
+  
+  const { hasAuth } = useAuth()
   const { formatBaseTime } = useDayjs()
   defineOptions({ name: 'Permission' })
 
@@ -147,7 +149,7 @@
           sortable: true,
           formatter: (row: any) => formatBaseTime(row.ctime)
         },
-        {
+        hasAuth('permission:edit') ? {
           prop: 'operation',
           label: '操作',
           width: 80,
@@ -159,7 +161,7 @@
                 onClick: () => showDialog('edit', row)
               }),
             ])
-        }
+        }: {}
       ]
     }
   })

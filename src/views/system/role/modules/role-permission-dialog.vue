@@ -41,11 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { useMenuStore } from '@/store/modules/menu'
 import { fetchGetAllGroupPermissionList } from '@/api/permission'
 // 导入保存权限的接口（假设存在）
 // import { fetchSaveRolePermission } from '@/api/permission'
-import { storeToRefs } from 'pinia'
 import { ElMessage, ElTree } from 'element-plus'
 import { computed, ref, watch, onMounted } from 'vue'
 import { fetchRoleDetail, fetchUpdateRolePermission } from '@/api/roles'
@@ -149,7 +147,6 @@ watch(
         let roleId = props.roleData.id
         const roleDetail = await fetchRoleDetail(roleId) as any
         const permissions = roleDetail.permission
-        console.log(permissions)
         if (permissions) {
           permissionTypes.forEach(type => {
             const tree = groupTreeRef.value[type]

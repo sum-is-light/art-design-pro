@@ -13,7 +13,7 @@
       <ArtTableHeader v-model:columns="columnChecks" :loading="loading" @refresh="refreshData">
         <template #left>
           <ElSpace wrap>
-            <ElButton @click="showDialog('add')" v-ripple>新增用户</ElButton>
+            <ElButton @click="showDialog('add')" v-ripple v-if="hasAuth('user:add')">新增用户</ElButton>
           </ElSpace>
         </template>
       </ArtTableHeader>
@@ -57,7 +57,9 @@
   import UserDispatchRoleDialog from './modules/dispatch-role-dialog.vue'
   import { useDayjs } from '@/utils/hooks/useDayjs'
   import { deleteUserAPI } from '@/api/users'
-
+  import { useAuth } from "@/composables/useAuth"
+  
+  const { hasAuth } = useAuth()
   defineOptions({ name: 'User' })
 // 解构 Hook 中的方法
   const { formatBaseTime } = useDayjs();
@@ -144,23 +146,23 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 180,
+          width: ['user:dispatch-role', 'user:edit', 'user:del'].map(hasAuth).filter((v => v == true)).length * 60,
           fixed: 'right', // 固定列
           formatter: (row) =>
             h('div', [
-              h(ArtButtonTable, {
+              hasAuth('user:dispatch-role') ? h(ArtButtonTable, {
                 type: 'view',
                 icon: '&#xe7d5;',
                 onClick: () => showDispatchRoleDialog(row)
-              }),
-              h(ArtButtonTable, {
+              }): '',
+              hasAuth('user:edit') ? h(ArtButtonTable, {
                 type: 'edit',
                 onClick: () => showDialog('edit', row)
-              }),
-              h(ArtButtonTable, {
+              }): '',
+              hasAuth('user:del') ? h(ArtButtonTable, {
                 type: 'delete',
                 onClick: () => deleteUser(row)
-              })
+              }): ''
             ])
         }
       ]
@@ -206,6 +208,10 @@
    * 删除用户
    */
   const deleteUser = (row: UserListItem): void => {
+    if(!hasAuth('user:del')) {
+      ElMessage.warning('没有权限')
+      return
+    }
     console.log('删除用户:', row)
     ElMessageBox.confirm(`确定要注销该用户吗？`, '注销用户', {
       confirmButtonText: '确定',

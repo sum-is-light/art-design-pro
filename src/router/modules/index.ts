@@ -10,6 +10,6 @@ import { exceptionRoutes } from './exception'
 export const routeModules: AppRouteRecord[] = [
   dashboardRoutes,
   systemRoutes,
-  resultRoutes,
-  exceptionRoutes
+  // resultRoutes,
+  // exceptionRoutes
 ]

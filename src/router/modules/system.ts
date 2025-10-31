@@ -7,7 +7,7 @@ export const systemRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.system.title',
     icon: '&#xe7b9;',
-    roles: ['R_SUPER', 'R_ADMIN']
+    roles: ['user-manage', 'role-manage', 'permission-manage']
   },
   children: [
     {
@@ -17,7 +17,7 @@ export const systemRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.system.user',
         keepAlive: true,
-        roles: ['R_SUPER', 'R_ADMIN']
+        roles: ['user-manage']
       }
     },
     {
@@ -27,7 +27,7 @@ export const systemRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.system.role',
         keepAlive: true,
-        roles: ['R_SUPER']
+        roles: ['role-manage']
       }
     },
     {
@@ -42,13 +42,13 @@ export const systemRoutes: AppRouteRecord = {
       }
     },
     {
-      path: 'menu',
-      name: 'Menus',
-      component: '/system/menu',
+      path: 'permission',
+      name: 'Permissions',
+      component: '/system/permission',
       meta: {
-        title: 'menus.system.menu',
+        title: 'menus.system.permission',
         keepAlive: true,
-        roles: ['R_SUPER'],
+        roles: ['permission-manage'],
         authList: [
           { title: '新增', authMark: 'add' },
           { title: '编辑', authMark: 'edit' },
