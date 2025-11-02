@@ -4,47 +4,48 @@
       <div class="left-wrap">
         <div class="user-wrap box-style">
           <img class="bg" src="@imgs/user/bg.webp" />
-          <img class="avatar" src="@imgs/user/avatar.webp" />
-          <h2 class="name">{{ userInfo.userName }}</h2>
-          <p class="des">Art Design Pro 是一款漂亮的后台管理系统模版.</p>
+          <img class="avatar" :src="userInfo.avatar? userInfo.avatar: ''" />
+          <h2 class="name">{{ userInfo.name }}</h2>
+          <p class="des">{{ userInfo.introduce? userInfo.introduce: '暂无' }}</p>
 
           <div class="outer-info">
             <div>
               <i class="iconfont-sys">&#xe72e;</i>
-              <span>jdkjjfnndf@mall.com</span>
+              <span>{{ userInfo.email? userInfo.email: '暂无' }}</span>
             </div>
             <div>
-              <i class="iconfont-sys">&#xe608;</i>
-              <span>交互专家</span>
+              <i class="iconfont-sys">&#xe770;</i>
+              <span>{{ userInfo.phone? userInfo.phone: '暂无' }}</span>
             </div>
             <div>
               <i class="iconfont-sys">&#xe736;</i>
-              <span>广东省深圳市</span>
-            </div>
-            <div>
-              <i class="iconfont-sys">&#xe811;</i>
-              <span>字节跳动－某某平台部－UED</span>
+              <span>{{ userInfo.address? userInfo.address: '暂无' }}</span>
             </div>
           </div>
 
-          <div class="lables">
-            <h3>标签</h3>
-            <div>
-              <div v-for="item in lableList" :key="item">
-                {{ item }}
-              </div>
-            </div>
-          </div>
         </div>
-
-        <!-- <ElCarousel class="gallery" height="160px"
-          :interval="5000"
-          indicator-position="none"
-        >
-          <ElCarouselItem class="item" v-for="item in galleryList" :key="item">
-            <img :src="item"/>
-          </ElCarouselItem>
-        </ElCarousel> -->
+        <div class="upload info box-style">
+          <h2 class="title ">头像编辑</h2>
+          <ElRow :gutter="20" class="upload-wrap">
+            <ElCol :span="12" class="upload-left-wrap">
+              <ElUpload
+                drag
+                :before-upload="beforeAvatarUpload"
+                :show-file-list="false"
+              >
+                <ElIcon class="el-icon--upload"><upload-filled /></ElIcon>
+                <div class="el-upload__text">
+                  拖拽或者 <em>点击上传头像</em>
+                </div>
+              </ElUpload>
+            </ElCol>
+            <ElCol :span="12" class="upload-right-wrap">
+              <div class="title">头像预览</div>
+              <ElAvatar shape="square" :size="100" fit="cover" :src="previewURL"></ElAvatar>
+            </ElCol>
+          </ElRow>
+          <ElButton type="primary" style="width: 90px; margin-top: 10px;" v-ripple @click="editAvator">更换</ElButton>
+        </div>
       </div>
       <div class="right-wrap">
         <div class="info box-style">
@@ -59,24 +60,19 @@
             label-position="top"
           >
             <ElRow>
-              <ElFormItem label="姓名" prop="realName">
-                <ElInput v-model="form.realName" :disabled="!isEdit" />
+              <ElFormItem label="姓名" prop="name">
+                <ElInput v-model="form.name" :disabled="!isEdit" />
               </ElFormItem>
-              <ElFormItem label="性别" prop="sex" class="right-input">
-                <ElSelect v-model="form.sex" placeholder="Select" :disabled="!isEdit">
-                  <ElOption
-                    v-for="item in options"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
+              <ElFormItem label="性别" prop="gender" class="right-input">
+                <ElSelect v-model="form.gender" :disabled="!isEdit">
+                  <ElOption v-for="item in GenderOptions" :label="item.label" :value="item.value" />
                 </ElSelect>
               </ElFormItem>
             </ElRow>
 
             <ElRow>
-              <ElFormItem label="昵称" prop="nikeName">
-                <ElInput v-model="form.nikeName" :disabled="!isEdit" />
+              <ElFormItem label="昵称" prop="nickname">
+                <ElInput v-model="form.nickname" :disabled="!isEdit" />
               </ElFormItem>
               <ElFormItem label="邮箱" prop="email" class="right-input">
                 <ElInput v-model="form.email" :disabled="!isEdit" />
@@ -84,16 +80,16 @@
             </ElRow>
 
             <ElRow>
-              <ElFormItem label="手机" prop="mobile">
-                <ElInput v-model="form.mobile" :disabled="!isEdit" />
+              <ElFormItem label="手机" prop="phone">
+                <ElInput v-model="form.phone" :disabled="!isEdit" />
               </ElFormItem>
               <ElFormItem label="地址" prop="address" class="right-input">
                 <ElInput v-model="form.address" :disabled="!isEdit" />
               </ElFormItem>
             </ElRow>
 
-            <ElFormItem label="个人介绍" prop="des" :style="{ height: '130px' }">
-              <ElInput type="textarea" :rows="4" v-model="form.des" :disabled="!isEdit" />
+            <ElFormItem label="个人介绍" prop="introduce" :style="{ height: '130px' }">
+              <ElInput type="textarea" :rows="4" v-model="form.introduce" :disabled="!isEdit" />
             </ElFormItem>
 
             <div class="el-form-item-right">
@@ -107,16 +103,7 @@
         <div class="info box-style" style="margin-top: 20px">
           <h1 class="title">更改密码</h1>
 
-          <ElForm :model="pwdForm" class="form" label-width="86px" label-position="top">
-            <ElFormItem label="当前密码" prop="password">
-              <ElInput
-                v-model="pwdForm.password"
-                type="password"
-                :disabled="!isEditPwd"
-                show-password
-              />
-            </ElFormItem>
-
+          <ElForm :model="pwdForm" class="form" label-width="86px" label-position="top" :rules="pwdRules">
             <ElFormItem label="新密码" prop="newPassword">
               <ElInput
                 v-model="pwdForm.newPassword"
@@ -149,10 +136,14 @@
 
 <script setup lang="ts">
   import { useUserStore } from '@/store/modules/user'
-  import type { FormInstance, FormRules } from 'element-plus'
+  import { type FormInstance, type FormRules, type UploadRawFile } from 'element-plus'
+  import { GenderOptions } from '@/enums/formEnum'
+  import { updateSelfAPI, updateSelfPWDAPI, uploadAvatarFile } from '@/api/users'
+  import { fetchGetUserInfo } from '@/api/auth'
 
   defineOptions({ name: 'UserCenter' })
-
+  
+  const { VITE_SOURCE_URL } = import.meta.env
   const userStore = useUserStore()
   const userInfo = computed(() => userStore.getUserInfo)
 
@@ -160,64 +151,76 @@
   const isEditPwd = ref(false)
   const date = ref('')
   const ruleFormRef = ref<FormInstance>()
+  const previewURL = ref('')
+  const avatarFile = ref<UploadRawFile>()
 
   /**
    * 用户信息表单
    */
   const form = reactive({
-    realName: 'John Snow',
-    nikeName: '皮卡丘',
-    email: '59301283@mall.com',
-    mobile: '18888888888',
-    address: '广东省深圳市宝安区西乡街道101栋201',
-    sex: '2',
-    des: 'Art Design Pro 是一款漂亮的后台管理系统模版.'
+    name: '',
+    nickname: '',
+    email: '',
+    phone: '',
+    address: '',
+    gender: '',
+    introduce: ''
   })
 
   /**
    * 密码修改表单
    */
   const pwdForm = reactive({
-    password: '123456',
-    newPassword: '123456',
-    confirmPassword: '123456'
+    newPassword: '',
+    confirmPassword: ''
   })
 
   /**
    * 表单验证规则
    */
   const rules = reactive<FormRules>({
-    realName: [
+    name: [
       { required: true, message: '请输入姓名', trigger: 'blur' },
       { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
     ],
-    nikeName: [
+    nickname: [
       { required: true, message: '请输入昵称', trigger: 'blur' },
       { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
     ],
     email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
-    mobile: [{ required: true, message: '请输入手机号码', trigger: 'blur' }],
+    phone: [{ required: true, message: '请输入手机号码', trigger: 'blur' }],
     address: [{ required: true, message: '请输入地址', trigger: 'blur' }],
-    sex: [{ required: true, message: '请选择性别', trigger: 'blur' }]
+    gender: [{ required: true, message: '请选择性别', trigger: 'blur' }]
   })
 
-  /**
-   * 性别选项
-   */
-  const options = [
-    { value: '1', label: '男' },
-    { value: '2', label: '女' }
-  ]
-
-  /**
-   * 用户标签列表
-   */
-  const lableList: Array<string> = ['专注设计', '很有想法', '辣~', '大长腿', '川妹子', '海纳百川']
+  const pwdRules = reactive<FormRules>({
+    newPassword: [
+      { required: true, message: '请输入新密码', trigger: 'blur' },
+      { min: 4, max: 25, message: '长度在 4 到 25 个字符', trigger: 'blur' }
+    ],
+    confirmPassword: [
+      { required: true, message: '请输入确认新密码', trigger: 'blur' },
+      { min: 4, max: 25, message: '长度在 4 到 25 个字符', trigger: 'blur' }
+    ]
+  })
 
   onMounted(() => {
     getDate()
+    Object.assign(form, userInfo.value)
   })
 
+  const beforeAvatarUpload = (rawFile: UploadRawFile) => {
+    console.log(rawFile, '======')
+    if (rawFile.size / 1024 / 1024 > 2) {
+      ElMessage.error('头像大小必须小于2MB!')
+      return false
+    }
+    avatarFile.value = rawFile
+    // 本地预览图片
+    const blobURL = URL.createObjectURL(rawFile)
+    previewURL.value = blobURL
+    return false
+  }
   /**
    * 根据当前时间获取问候语
    */
@@ -235,14 +238,57 @@
   /**
    * 切换用户信息编辑状态
    */
-  const edit = () => {
+  const edit = async () => {
+    if (isEdit.value) {
+      await updateSelfAPI(form)
+      let userInfo = await fetchGetUserInfo()
+      userStore.setUserInfo(userInfo)
+      ElMessage.success('更新信息成功！')
+    }
     isEdit.value = !isEdit.value
+  }
+
+  /**
+   * 更换用户头像信息
+   */
+  const editAvator = async () => {
+    if(avatarFile.value == null) {
+      ElMessage.warning('请选择需要更换的新头像')
+      return
+    }
+    // 手动上传头像并将地址更新
+    const fileForm = new FormData()
+    fileForm.append('avatar_file', avatarFile.value)
+    const data : any = await uploadAvatarFile(fileForm)
+    
+    const url = VITE_SOURCE_URL + data?.url
+    await updateSelfAPI({ avatar: url })
+
+    let userInfo = await fetchGetUserInfo()
+    userStore.setUserInfo(userInfo)
+
+    ElMessage.success('更换头像成功！')
   }
 
   /**
    * 切换密码编辑状态
    */
-  const editPwd = () => {
+  const editPwd = async () => {
+    if (isEditPwd.value) {
+      const { newPassword, confirmPassword } = pwdForm
+      if (!newPassword || !confirmPassword) {
+        ElMessage.warning('密码为空，请仔细检查')
+        return 
+      }
+      
+      if (newPassword != confirmPassword) {
+        ElMessage.warning('密码不一致，请仔细检查')
+        return 
+      }
+
+      await updateSelfPWDAPI({ password: newPassword })
+      ElMessage.success('更新密码成功！')
+    }
     isEditPwd.value = !isEditPwd.value
   }
 </script>
@@ -286,7 +332,7 @@
 
         .user-wrap {
           position: relative;
-          height: 600px;
+          height: 440px;
           padding: 35px 40px;
           overflow: hidden;
           text-align: center;
@@ -375,6 +421,38 @@
               width: 100%;
               height: 100%;
               object-fit: cover;
+            }
+          }
+        }
+
+        .upload {
+          background: var(--art-main-bg-color);
+          border-radius: $box-radius;
+          margin-top: 25px;
+          padding: 10px;
+          text-align: center;
+          
+          .title {
+            padding: 15px 25px;
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--art-text-gray-800);
+            border-bottom: 1px solid var(--art-border-color);
+          }
+
+          .upload-wrap {
+            display: flex;
+
+            .upload-right-wrap {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-direction: column;
+
+              .title {
+                margin-bottom: 20px;
+                font-size: 18px;
+              }
             }
           }
         }

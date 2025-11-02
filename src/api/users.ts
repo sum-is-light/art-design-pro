@@ -27,3 +27,19 @@ export function dispatchUserRoleAPI(userId: number | null, rid: any ) {
   if (userId == null || rid == null) return
   return request.post({ url: `/users/dispatch/${userId}`, data: { rid } })
 }
+
+export function updateSelfAPI(data: any) {
+  return request.post({ url: '/users/update', data })
+}
+
+export function updateSelfPWDAPI(data: any) {
+  return request.post({ url: '/users/change-pwd', data })
+}
+
+export function uploadAvatarFile(form: any) {
+  return request.post({
+    url: '/users/upload-avatar',
+    data: form,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+}

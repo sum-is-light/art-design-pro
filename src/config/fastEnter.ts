@@ -18,33 +18,6 @@ const fastEnterConfig: FastEnterConfig = {
       enabled: true,
       order: 1,
       routeName: 'Console'
-    },
-    {
-      name: '官方文档',
-      description: '使用指南与开发文档',
-      icon: '&#xe788;',
-      iconColor: '#ffb100',
-      enabled: true,
-      order: 2,
-      link: WEB_LINKS.DOCS
-    },
-    {
-      name: '技术支持',
-      description: '技术支持与问题反馈',
-      icon: '&#xe86e;',
-      iconColor: '#ff6b6b',
-      enabled: true,
-      order: 3,
-      link: WEB_LINKS.COMMUNITY
-    },
-    {
-      name: '哔哩哔哩',
-      description: '技术分享与交流',
-      icon: '&#xe6b4;',
-      iconColor: '#FB7299',
-      enabled: true,
-      order: 4,
-      link: WEB_LINKS.BILIBILI
     }
   ],
   // 快速链接

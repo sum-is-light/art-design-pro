@@ -48,12 +48,7 @@ export const systemRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.system.permission',
         keepAlive: true,
-        roles: ['permission-manage'],
-        authList: [
-          { title: '新增', authMark: 'add' },
-          { title: '编辑', authMark: 'edit' },
-          { title: '删除', authMark: 'delete' }
-        ]
+        roles: ['permission-manage']
       }
     }
   ]

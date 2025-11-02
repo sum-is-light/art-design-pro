@@ -53,8 +53,13 @@ declare namespace Api {
       roles: string[]
       id: number
       name: string
-      email: string
+      nickname: string
+      gender?: string
+      email?: string
+      phone?: string
       avatar?: string
+      address?: string
+      introduce?: string
     }
   }
 
